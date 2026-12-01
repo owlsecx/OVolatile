@@ -16,7 +16,7 @@ from .config import OVolatileConfig
 
 def _save_txt(result: Dict, path: str):
     with open(path, "w", encoding="utf-8") as f:
-        f.write("OVolatile v1.0  ─  Memory Forensics Report\n")
+        f.write("OVolatile v1.0.1  ─  Memory Forensics Report\n")
         f.write("=" * 70 + "\n")
         f.write(f"Date      : {result['started_at']}\n")
         f.write(f"Plugin    : {result['plugin']}\n")
@@ -28,7 +28,7 @@ def _save_txt(result: Dict, path: str):
         f.write("─" * 70 + "\n\n")
         f.write(result["output"])
         f.write("\n\n" + "─" * 70 + "\n")
-        f.write("owlsec.org  ·  khaled.s.haddad  ·  OVolatile v1.0  ·  2026\n")
+        f.write("owlsec.org  ·  khaled.s.haddad  ·  OVolatile v1.0.1  ·  2026\n")
 
 def _save_json(result: Dict, path: str):
     summary = {k: v for k, v in result.items() if k != "output"}

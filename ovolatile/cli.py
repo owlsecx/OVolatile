@@ -26,7 +26,7 @@ def main():
             show_help()
             sys.exit(0)
         elif arg in ("-v", "--version", "version"):
-            print(c("OVolatile v1.0  ─  owlsec.org  ─  khaled.s.haddad", C.CYAN))
+            print(c("OVolatile v1.0.1  ─  owlsec.org  ─  khaled.s.haddad", C.CYAN))
             sys.exit(0)
         elif arg in ("-s", "--settings"):
             # Quick: set memory path from CLI

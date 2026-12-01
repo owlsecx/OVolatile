@@ -68,7 +68,7 @@ def run_plugin(
 
     result = {
         "tool":        "OVolatile",
-        "version":     "v1.0",
+        "version":     "v1.0.1",
         "developer":   "khaled.s.haddad",
         "website":     "owlsec.org",
         "started_at":  started,

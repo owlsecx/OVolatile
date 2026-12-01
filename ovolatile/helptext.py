@@ -67,7 +67,7 @@ def show_help():
     print()
     _top()
     # Header
-    hdr = "  OVolatile v1.0  ─  Memory Forensics Help"
+    hdr = "  OVolatile v1.0.1  ─  Memory Forensics Help"
     pad = box - len(hdr)
     print(c("║", C.CYAN) + c(hdr, C.GOLD, C.BOLD) + " " * max(0, pad) + c("║", C.CYAN))
     _mid()
@@ -194,7 +194,7 @@ def show_help():
 
     # Footer
     _mid()
-    footer = "  owlsec.org  ·  khaled.s.haddad  ·  OVolatile v1.0  ·  2026"
+    footer = "  owlsec.org  ·  khaled.s.haddad  ·  OVolatile v1.0.1  ·  2026"
     pad    = box - len(footer)
     print(c("║", C.CYAN) + c(footer, C.DGRAY) +
           " " * max(0, pad) + c("║", C.CYAN))

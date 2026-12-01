@@ -9,7 +9,7 @@
 # ║                                                                              ║
 # ║   Tool      : OVolatile — Advanced Memory Forensics Suite                   ║
 # ║   Category  : OForensics / Memory Analysis                                  ║
-# ║   Version   : v1.0                                                          ║
+# ║   Version   : v1.0.1                                                        ║
 # ║   Developer : khaled.s.haddad                                               ║
 # ║   Website   : owlsec.org                                                    ║
 # ║   Platform  : Debian-based Linux OS                                         ║

@@ -306,12 +306,12 @@ def module_history():
         try:
             if ext == "json":
                 with open(path, "w", encoding="utf-8") as f:
-                    json.dump({"tool": "OVolatile", "version": "v1.0",
+                    json.dump({"tool": "OVolatile", "version": "v1.0.1",
                                "exported": now_str(), "history": _HISTORY},
                               f, indent=2, ensure_ascii=False)
             else:
                 with open(path, "w", encoding="utf-8") as f:
-                    f.write(f"OVolatile v1.0 — Session History — {now_str()}\n")
+                    f.write(f"OVolatile v1.0.1 — Session History — {now_str()}\n")
                     f.write("=" * 70 + "\n\n")
                     for h in _HISTORY:
                         f.write(f"[{h['ts']}]  {h['plugin']}\n")
@@ -351,7 +351,7 @@ def module_export():
 
     session = {
         "tool":      "OVolatile",
-        "version":   "v1.0",
+        "version":   "v1.0.1",
         "developer": "khaled.s.haddad",
         "website":   "owlsec.org",
         "exported":  now_str(),
@@ -369,7 +369,7 @@ def module_export():
     if choice in ("2", "3"):
         path = os.path.join(out_dir, f"ovolatile_session_{ts_now}.txt")
         with open(path, "w", encoding="utf-8") as f:
-            f.write(f"OVolatile v1.0 — Session Export — {now_str()}\n")
+            f.write(f"OVolatile v1.0.1 — Session Export — {now_str()}\n")
             f.write("=" * 70 + "\n")
             f.write(f"Memory    : {_CFG.mem_path}\n")
             f.write(f"Volatility: {_CFG.vol_path}\n")

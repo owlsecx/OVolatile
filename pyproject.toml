@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ovolatile"
-version = "1.0"
+version = "1.0.1"
 description = "Interactive Volatility 3 front-end for memory-dump forensics: plugin runner, batch mode, analysis guides and JSON/TXT/CSV export"
 readme = "README.md"
 requires-python = ">=3.8"
