@@ -57,7 +57,6 @@ def show_help():
         vs  = strip_ansi(val)
         kp  = 24
         gap = max(0, kp - len(ks))
-        inner = " " * indent + key + " " * gap + val
         raw   = " " * indent + ks + " " * gap + vs
         pad   = box - len(raw)
         print(c("║", C.CYAN) + " " * indent + c(key, kclr) +
