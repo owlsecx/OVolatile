@@ -75,7 +75,10 @@ def main_menu():
         choice = ""
         try:
             choice = input(c("\n  [»] ", C.GOLD) + c("Select option: ", C.WHITE)).strip().upper()
-        except (EOFError, KeyboardInterrupt):
+        except EOFError:
+            print(c("\n  ✔  Goodbye — owlsec.org  🦉\n", C.GREEN))
+            sys.exit(0)
+        except KeyboardInterrupt:
             pass
 
         dispatch = {
