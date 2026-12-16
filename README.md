@@ -20,7 +20,7 @@ Interactive plugin runner · Batch mode · Analysis guides · JSON/TXT/CSV expor
 
 ---
 
-> ⚠️ **AUTHORISED FORENSIC USE ONLY** — Analyse only memory images you are authorised to examine.
+> ⚠️ **AUTHORISED USE ONLY** — Analyse only memory images you are authorised to examine. Unauthorised use is illegal.
 
 ---
 
