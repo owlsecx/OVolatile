@@ -14,9 +14,6 @@ class OVolatileConfig:
         self.output_dir:   str  = "ovolatile_results"
         self.max_lines:    int  = 10000
         self.auto_save:    bool = False   # if True, skip output prompt
-        self.default_fmt:  str  = "ask"   # ask | txt | json | csv | all | none
-        self.show_stats:   bool = True
-        self.color_output: bool = True
 
     @staticmethod
     def _detect_vol() -> str:

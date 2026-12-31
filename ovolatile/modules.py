@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import csv
 import json
 import os
 import shutil
@@ -11,6 +12,7 @@ from .ui import (
     _prompt,
     _prompt_bool,
     _prompt_int,
+    _prompt_path,
     clear,
     divider,
     err,
@@ -29,7 +31,9 @@ from .guidedata import ANALYSIS_GUIDE
 from .config import _CFG, _HISTORY
 from .command import _validate_config
 from .runner import run_plugin
-from .outmgr import _save_csv, _save_json, _save_txt, prompt_output
+from .identity import DEVELOPER, VERSION, WEBSITE
+from .outmgr import parse_table, prompt_output, save_result
+from .page import session_page
 
 # ════════════════════════════════════════════════════════════════
 #   MODULE: RUN PLUGIN
@@ -61,9 +65,7 @@ def module_run_plugin():
 
     print()
     divider(clr=C.DGRAY)
-    if result.get("error") and result["error"] != "interrupted":
-        err(f"Error: {result['error']}")
-    elif result["rc"] == 0:
+    if result["rc"] == 0:
         ok(f"Plugin completed  ·  {result['line_count']} lines")
     else:
         warn(f"Plugin exited with code {result['rc']}")
@@ -144,7 +146,7 @@ def module_browse_plugins():
 _QUICK_SETS = [
     ("Linux Triage",   [
         "banners.Banners", "linux.pslist.PsList", "linux.pstree.PsTree",
-        "linux.bash.Bash", "linux.netstat.Netstat", "linux.malfind.Malfind",
+        "linux.bash.Bash", "linux.sockstat.Sockstat", "linux.malfind.Malfind",
     ]),
     ("Windows Triage", [
         "banners.Banners", "windows.pslist.PsList", "windows.pstree.PsTree",
@@ -202,21 +204,22 @@ def module_batch_run():
     print(f"  {c('[3]', C.CYAN)}  CSV  per plugin")
     print(f"  {c('[4]', C.GOLD)}  ALL  formats per plugin")
     print(f"  {c('[5]', C.GRAY)}  NONE — no files saved")
+    print(f"  {c('[6]', C.CYAN)}  HTML per plugin")
     print()
-    fmt_raw = _prompt("Output format for batch [1-5]", "4")
-    fmt_map = {"1":"txt","2":"json","3":"csv","4":"all","5":"none"}
+    fmt_raw = _prompt("Output format for batch [1-6]", "4")
+    fmt_map = {"1":"txt","2":"json","3":"csv","4":"all","5":"none","6":"html"}
     batch_fmt = fmt_map.get(fmt_raw, "all")
 
     # Output directory
     print()
-    out_dir = _prompt("Output directory", cfg.output_dir)
+    out_dir = _prompt_path("Output directory", cfg.output_dir)
     if not out_dir:
         out_dir = cfg.output_dir
     try:
         os.makedirs(out_dir, exist_ok=True)
-    except Exception:
-        out_dir = cfg.output_dir
-        os.makedirs(out_dir, exist_ok=True)
+    except OSError as e:
+        err(f"Cannot create directory '{out_dir}': {e}")
+        return
 
     print()
     nfo(f"Running {c(str(len(plugins)), C.GOLD)} plugins  ·  Format: {c(batch_fmt.upper(), C.CYAN)}  ·  Dir: {c(out_dir, C.TEAL)}")
@@ -237,21 +240,10 @@ def module_batch_run():
 
         # Save automatically in batch mode
         if batch_fmt != "none" and result["output"]:
-            ts_now      = ts_compact()
-            plugin_safe = plugin.replace(".", "_")
-            prefix      = f"ovolatile_{plugin_safe}_{ts_now}"
-
-            def _batch_save(ext, fn):
-                path = os.path.join(out_dir, f"{prefix}.{ext}")
-                try:
-                    fn(result, path)
-                    nfo(f"  {ext.upper()} → {c(path, C.TEAL)}")
-                except Exception as e:
-                    err(f"  {ext.upper()} save failed: {e}")
-
-            if batch_fmt in ("txt",  "all"): _batch_save("txt",  _save_txt)
-            if batch_fmt in ("json", "all"): _batch_save("json", _save_json)
-            if batch_fmt in ("csv",  "all"): _batch_save("csv",  _save_csv)
+            save_result(result, out_dir, f"ovolatile_{plugin.replace('.', '_')}_{ts_compact()}", batch_fmt)
+        if result.get("error") == "interrupted":
+            warn("Batch stopped.")
+            break
 
     # Summary
     print()
@@ -300,18 +292,19 @@ def module_history():
     choice = _prompt("Select", "3")
 
     if choice in ("1", "2"):
-        os.makedirs(_CFG.output_dir, exist_ok=True)
+        history = [{k: v for k, v in h.items() if k != "output"} for h in _HISTORY]
         ext  = "json" if choice == "1" else "txt"
         path = os.path.join(_CFG.output_dir, f"ovolatile_history_{ts_compact()}.{ext}")
         try:
+            os.makedirs(_CFG.output_dir, exist_ok=True)
             if ext == "json":
                 with open(path, "w", encoding="utf-8") as f:
-                    json.dump({"tool": "OVolatile", "version": "v1.0",
-                               "exported": now_str(), "history": _HISTORY},
+                    json.dump({"tool": "OVolatile", "version": VERSION,
+                               "exported": now_str(), "history": history},
                               f, indent=2, ensure_ascii=False)
             else:
                 with open(path, "w", encoding="utf-8") as f:
-                    f.write(f"OVolatile v1.0 — Session History — {now_str()}\n")
+                    f.write(f"OVolatile {VERSION} — Session History — {now_str()}\n")
                     f.write("=" * 70 + "\n\n")
                     for h in _HISTORY:
                         f.write(f"[{h['ts']}]  {h['plugin']}\n")
@@ -336,48 +329,48 @@ def module_export():
     if not _HISTORY:
         warn("No history to export."); return
 
-    print(f"  {c('[1]', C.CYAN)}  JSON — full structured session")
-    print(f"  {c('[2]', C.CYAN)}  TXT  — readable summary")
-    print(f"  {c('[3]', C.GOLD)}  BOTH")
+    print(f"  {c('[1]', C.CYAN)}  JSON — every run with its rows")
+    print(f"  {c('[2]', C.CYAN)}  TXT  — every run with its output")
+    print(f"  {c('[3]', C.GOLD)}  ALL")
     print(f"  {c('[4]', C.GRAY)}  Cancel")
+    print(f"  {c('[5]', C.CYAN)}  CSV  — list of the runs")
+    print(f"  {c('[6]', C.CYAN)}  HTML — one self-contained page")
     print()
-    choice = _prompt("Select", "1")
-    if choice == "4":
+    wanted = {"1": ["json"], "2": ["txt"], "3": ["json", "txt", "csv", "html"], "5": ["csv"], "6": ["html"]}.get(_prompt("Select", "1"))
+    if not wanted:
         return
 
-    out_dir = _prompt("Output directory", _CFG.output_dir)
-    os.makedirs(out_dir, exist_ok=True)
-    ts_now  = ts_compact()
-
-    session = {
-        "tool":      "OVolatile",
-        "version":   "v1.0",
-        "developer": "khaled.s.haddad",
-        "website":   "owlsec.org",
-        "exported":  now_str(),
-        "memory":    _CFG.mem_path,
-        "vol_path":  _CFG.vol_path,
-        "history":   _HISTORY,
-    }
-
-    if choice in ("1", "3"):
-        path = os.path.join(out_dir, f"ovolatile_session_{ts_now}.json")
-        with open(path, "w", encoding="utf-8") as f:
-            json.dump(session, f, indent=2, ensure_ascii=False)
-        ok(f"JSON → {c(path, C.TEAL)}")
-
-    if choice in ("2", "3"):
-        path = os.path.join(out_dir, f"ovolatile_session_{ts_now}.txt")
-        with open(path, "w", encoding="utf-8") as f:
-            f.write(f"OVolatile v1.0 — Session Export — {now_str()}\n")
-            f.write("=" * 70 + "\n")
-            f.write(f"Memory    : {_CFG.mem_path}\n")
-            f.write(f"Volatility: {_CFG.vol_path}\n")
-            f.write(f"Plugins   : {len(_HISTORY)}\n\n")
-            for h in _HISTORY:
-                f.write(f"  [{h['ts']}]  {h['plugin']}  RC={h.get('rc','?')}  Lines={h.get('lines','?')}\n")
-            f.write("\nowlsec.org  ·  khaled.s.haddad  ·  2026\n")
-        ok(f"TXT  → {c(path, C.TEAL)}")
+    out_dir = _prompt_path("Output directory", _CFG.output_dir)
+    base    = os.path.join(out_dir, f"ovolatile_session_{ts_compact()}")
+    tables  = [parse_table(h["output"]) for h in _HISTORY]
+    try:
+        os.makedirs(out_dir, exist_ok=True)
+        for ext in wanted:
+            with open(f"{base}.{ext}", "w", encoding="utf-8", errors="replace", newline="") as f:
+                if ext == "json":
+                    json.dump({
+                        "tool": "OVolatile", "version": VERSION, "developer": DEVELOPER, "website": WEBSITE,
+                        "exported": now_str(), "memory": _CFG.mem_path, "vol_path": _CFG.vol_path,
+                        "history": [{**{k: v for k, v in h.items() if k != "output"}, "columns": t[0], "rows": t[1]}
+                                    for h, t in zip(_HISTORY, tables)],
+                    }, f, indent=2, ensure_ascii=False)
+                elif ext == "csv":
+                    w = csv.writer(f)
+                    w.writerow(["started", "plugin", "exit", "rows", "memory", "command", "error"])
+                    for h, t in zip(_HISTORY, tables):
+                        w.writerow([h["ts"], h["plugin"], h["rc"], len(t[1]), h["memory"], h["command"], h["error"] or ""])
+                elif ext == "html":
+                    f.write(session_page(_CFG.mem_path, _HISTORY, tables))
+                else:
+                    f.write(f"OVolatile {VERSION} — Session Export — {now_str()}\n" + "=" * 70 + "\n")
+                    f.write(f"Memory    : {_CFG.mem_path}\nVolatility: {_CFG.vol_path}\nPlugins   : {len(_HISTORY)}\n")
+                    for h in _HISTORY:
+                        f.write(f"\n{'─' * 70}\n[{h['ts']}]  {h['plugin']}  RC={h['rc']}\n{h['command']}\n")
+                        f.write((f"Error: {h['error']}\n" if h["error"] else "") + "\n" + h["output"])
+                    f.write("\nowlsec.org  ·  khaled.s.haddad  ·  2026\n")
+            ok(f"{ext.upper()} → {c(f'{base}.{ext}', C.TEAL)}")
+    except OSError as e:
+        err(f"Export failed: {e}")
 
 # ════════════════════════════════════════════════════════════════
 #   MODULE: ANALYSIS GUIDE
@@ -478,7 +471,6 @@ def module_settings():
     section("Behaviour")
     row("Auto-save",    "ON" if cfg.auto_save else "OFF",
         val_color=C.GREEN if cfg.auto_save else C.GRAY)
-    row("Color output", "ON" if cfg.color_output else "OFF")
 
     print()
     if not _prompt_bool("Edit settings?"):
@@ -493,13 +485,13 @@ def module_settings():
     if use_detected:
         cfg.vol_path = detected
     else:
-        new_vol = _prompt("Volatility binary path", cfg.vol_path)
+        new_vol = _prompt_path("Volatility binary path", cfg.vol_path)
         if new_vol:
             cfg.vol_path = new_vol
 
     section("Memory Dump")
     while True:
-        new_mem = _prompt("Memory dump file path (full path)", cfg.mem_path)
+        new_mem = _prompt_path("Memory dump file path (full path)", cfg.mem_path)
         if not new_mem:
             break
         if os.path.isfile(new_mem):
@@ -512,11 +504,11 @@ def module_settings():
                 break
 
     section("Output")
-    cfg.output_dir = _prompt("Output directory", cfg.output_dir) or cfg.output_dir
+    cfg.output_dir = _prompt_path("Output directory", cfg.output_dir) or cfg.output_dir
     cfg.max_lines  = _prompt_int("Max live output lines (100–100000)", cfg.max_lines, 100, 100000)
 
     section("Behaviour")
-    cfg.auto_save = _prompt_bool("Auto-save results without prompting?", cfg.auto_save)
+    cfg.auto_save = _prompt_bool("Auto-save results without prompting (all formats)?", cfg.auto_save)
 
     print()
     ok("Settings updated.")

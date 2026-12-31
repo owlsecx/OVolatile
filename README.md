@@ -4,25 +4,28 @@
 Interactive plugin runner · Batch mode · Analysis guides · JSON/TXT/CSV export</p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Platform-Linux-0a0a0a?style=flat-square&labelColor=b30000" alt="Platform Linux"/>
-  <img src="https://img.shields.io/badge/Category-OForensics-0a0a0a?style=flat-square&labelColor=b30000" alt="Category OForensics"/>
-  <img src="https://img.shields.io/badge/License-GPL--3.0--only-0a0a0a?style=flat-square&labelColor=b30000" alt="License GPL-3.0-only"/>
-  <img src="https://img.shields.io/badge/Python-3.8%2B-0a0a0a?style=flat-square&labelColor=b30000" alt="Python 3.8+"/>
-  <img src="https://img.shields.io/badge/Engine-Volatility%203-0a0a0a?style=flat-square&labelColor=b30000" alt="Engine Volatility 3"/>
-  <img src="https://img.shields.io/badge/OwlSec-Toolkit-0a0a0a?style=flat-square&labelColor=b30000" alt="OwlSec Toolkit"/>
-  <img src="https://img.shields.io/badge/Version-1.0-0a0a0a?style=flat-square&labelColor=b30000" alt="Version 1.0"/>
+  <img src="https://img.shields.io/badge/Platform-Linux-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Category-OForensics-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/License-GPL--3.0--only-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Python-3.8%2B-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Engine-Volatility%203-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/OwlSec-Toolkit-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Version-2.0.0-0a0a0a?style=flat-square&labelColor=b30000"/>
 </p>
 
 <p align="center">
-  <a href="https://github.com/owlsecx/OVolatile/releases/tag/v1.0"><b>⬇️ Download v1.0</b></a> ·
+  <a href="https://github.com/owlsecx/OVolatile/releases/tag/v2.0.0"><b>⬇️ Download v2.0.0</b></a> ·
   <a href="https://owlsec.org"><b>owlsec.org</b></a>
 </p>
 
 ---
 
-> ⚠️ **AUTHORISED USE ONLY** — Analyse only memory images you are authorised to examine. Unauthorised use is illegal.
+> ⚠️ **AUTHORISED FORENSIC USE ONLY** — Analyse only memory images you are authorised to examine.
 
 ---
+
+> ⚠️ **AUTHORISED USE ONLY** — Use only on systems and data you own or have
+> explicit written permission to assess. Unauthorised use is illegal.
 
 ## 📌 Overview
 
@@ -61,7 +64,7 @@ OVolatile.
 - **Analysis guides** — recommended triage workflows per operating system
 - **Plugin info** — description and arguments for any plugin
 - **Session history** of past runs, with export
-- **Export** a complete session report as JSON, TXT or CSV
+- **Reports** — every run and the whole session as TXT, JSON, CSV or a self-contained HTML page
 - **Plugin search** across the registry
 - **Settings** — memory-dump path, `vol` path, output format and behaviour
 - Offline self-test that checks the orchestration layer with no dump and no `vol`
@@ -82,7 +85,7 @@ OVolatile.
 ## 📥 Install / Download
 
 **Prebuilt Linux x86-64 binary** — download `OVolatile` from the
-[v1.0 release](https://github.com/owlsecx/OVolatile/releases/tag/v1.0):
+[v2.0.0 release](https://github.com/owlsecx/OVolatile/releases/tag/v2.0.0):
 
 ```bash
 chmod +x OVolatile
@@ -140,6 +143,10 @@ ovolatile/
   runner.py       core Volatility plugin runner
   command.py      command builder & validator
   outmgr.py       interactive output manager
+  page.py         HTML reports
+  htmlkit.py      their look
+  identity.py     version and author
+  interrupt.py    Ctrl+C
   colorizer.py    output line colouriser
   registry.py     plugin registry
   guidedata.py    analysis-guide data

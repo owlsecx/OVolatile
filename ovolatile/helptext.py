@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from .identity import VERSION
 import textwrap
 
 from .palette import C, c, strip_ansi, term_width
@@ -67,7 +68,7 @@ def show_help():
     print()
     _top()
     # Header
-    hdr = "  OVolatile v1.0  ─  Memory Forensics Help"
+    hdr = f"  OVolatile {VERSION}  ─  Memory Forensics Help"
     pad = box - len(hdr)
     print(c("║", C.CYAN) + c(hdr, C.GOLD, C.BOLD) + " " * max(0, pad) + c("║", C.CYAN))
     _mid()
@@ -105,6 +106,16 @@ def show_help():
     _blank()
     _sep()
 
+    # COMMAND LINE
+    _blank()
+    _title("COMMAND LINE", C.GOLD)
+    _blank()
+    for flag, desc in (("--settings DUMP", "Start with this memory dump"), ("--self-test", "Offline check, no dump, no vol"),
+                       ("--version", "Show the version"), ("--help", "This screen")):
+        _kv(c(flag, C.CYAN), c(desc, C.GRAY), kclr="", vclr="", indent=4)
+    _blank()
+    _sep()
+
     # OUTPUT MANAGEMENT
     _blank()
     _title("OUTPUT MANAGEMENT  ─  You Choose Where Results Go", C.GOLD)
@@ -117,7 +128,8 @@ def show_help():
         ("TXT  ", "Plain-text report with header metadata"),
         ("JSON ", "Structured machine-readable report"),
         ("CSV  ", "Tabular data (ideal for spreadsheet analysis)"),
-        ("ALL  ", "Save all three formats simultaneously"),
+        ("HTML ", "One self-contained page with a filter"),
+        ("ALL  ", "Save every format"),
         ("NONE ", "Discard output (no file written)"),
     ]
     for fmt, desc in fmts:
@@ -149,8 +161,8 @@ def show_help():
     _title("BATCH QUICK SETS", C.GOLD)
     _blank()
     qs = [
-        ("Linux Triage  ", "5 plugins",  "banners · pslist · bash · netstat · malfind"),
-        ("Windows Triage", "6 plugins",  "banners · pslist · cmdline · netscan · malfind · hashdump"),
+        ("Linux Triage  ", "6 plugins",  "banners · pslist · pstree · bash · sockstat · malfind"),
+        ("Windows Triage", "7 plugins",  "banners · pslist · pstree · cmdline · netscan · malfind · hashdump"),
         ("macOS Triage  ", "5 plugins",  "banners · pslist · bash · netstat · malfind"),
         ("Full Scan     ", "all plugins","All plugins in selected OS group"),
     ]
@@ -194,7 +206,7 @@ def show_help():
 
     # Footer
     _mid()
-    footer = "  owlsec.org  ·  khaled.s.haddad  ·  OVolatile v1.0  ·  2026"
+    footer = f"  owlsec.org  ·  khaled.s.haddad  ·  OVolatile {VERSION}  ·  2026"
     pad    = box - len(footer)
     print(c("║", C.CYAN) + c(footer, C.DGRAY) +
           " " * max(0, pad) + c("║", C.CYAN))

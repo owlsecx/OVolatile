@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from .identity import VERSION
 from .palette import C, c, term_width
 
 # ════════════════════════════════════════════════════════════════
@@ -21,7 +22,7 @@ def banner():
         print(c(line, C.CYAN, C.BOLD))
     print()
     tagline_l = c("  Advanced Memory Forensics Suite", C.TEAL, C.BOLD)
-    tagline_r = c("v1.0  ·  owlsec.org", C.GRAY)
+    tagline_r = c(f"{VERSION}  ·  owlsec.org", C.GRAY)
     print(f"{tagline_l}   {tagline_r}")
     sub = c("  Linux · Windows · macOS · 55+ Plugins · Multi-Format Export", C.DGRAY)
     print(sub)

@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import sys
 from pathlib import Path
 
 from .palette import C, c
@@ -8,6 +7,7 @@ from .registry import ALL_PLUGINS, PLUGIN_GROUPS
 from .guidedata import ANALYSIS_GUIDE
 from .config import OVolatileConfig
 from .colorizer import _colorize_line
+from .outmgr import parse_table
 from .command import _validate_config, build_command
 
 # ════════════════════════════════════════════════════════════════
@@ -49,9 +49,8 @@ def run_self_test() -> int:
         check("header line colorizer returns str", isinstance(colored, str) and len(colored) > 0)
         check("ANALYSIS_GUIDE has OS keys", len(ANALYSIS_GUIDE) >= 2)
 
-        out = sandbox / "plugins.txt"
-        out.write_text("\n".join(ALL_PLUGINS[:10]), encoding="utf-8")
-        check("sandbox plugin list written", out.is_file())
+        table = parse_table("Volatility 3 Framework 2\n\nPID\tName\n\n4\tSystem  Idle\n")
+        check("result table is read", table == (["PID", "Name"], [["4", "System  Idle"]]))
     except Exception as e:
         print(c(f"  [FAIL] crashed: {e}", C.CRIMSON))
         failed += 1
@@ -63,9 +62,3 @@ def run_self_test() -> int:
         return 0
     print(c(f"  [✘] {failed} FAILED, {passed} passed.", C.CRIMSON))
     return 1
-
-
-def _signal_handler(sig, frame):
-    print(c("\n\n  ⚠  Signal received — owlsec.org  🦉\n", C.ORANGE))
-    sys.exit(0)
-

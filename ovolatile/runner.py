@@ -1,17 +1,26 @@
 from __future__ import annotations
 
+import shlex
 import subprocess
+import tempfile
 from typing import Dict, List
 
 from .palette import C, c
 from .ui import divider, err, nfo, now_str, warn
 from .config import OVolatileConfig, _HISTORY
 from .colorizer import _colorize_line
-from .command import build_command
+from .command import build_command, clean_env
+from .identity import VERSION
 
 # ════════════════════════════════════════════════════════════════
 #   CORE PLUGIN RUNNER
 # ════════════════════════════════════════════════════════════════
+
+def _last_words(text: str) -> str:
+    """The lines of an error message that say something, without progress."""
+    lines = [s.strip() for s in text.replace("\r", "\n").splitlines()]
+    lines = [s for s in lines if s and not s.startswith(("Progress:", "Volatility 3 Framework", "usage:", "File \"", "Traceback"))]
+    return " · ".join(lines[-4:])[:600]
 
 def run_plugin(
     cfg: OVolatileConfig,
@@ -26,9 +35,10 @@ def run_plugin(
     error_msg = ""
     rc        = None
     proc      = None
+    messages  = tempfile.TemporaryFile("w+", encoding="utf-8", errors="replace")   # what the engine says, apart from the results
 
     if live:
-        nfo(f"Command : {c(' '.join(cmd), C.DGRAY)}")
+        nfo(f"Command : {c(shlex.join(cmd), C.DGRAY)}")
         divider()
         print()
 
@@ -36,9 +46,11 @@ def run_plugin(
         proc = subprocess.Popen(
             cmd,
             stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
+            stderr=messages,
             text=True,
+            errors="replace",
             bufsize=1,
+            env=clean_env(),
         )
         line_count = 0
         for raw_line in proc.stdout:
@@ -51,6 +63,10 @@ def run_plugin(
                     warn(f"Live output capped at {cfg.max_lines} lines. Full output saved to file.")
         proc.wait()
         rc = proc.returncode
+        messages.seek(0)
+        error_msg = _last_words(messages.read()) if rc else ""
+        if error_msg:
+            err(error_msg)
 
     except FileNotFoundError:
         error_msg = f"Binary not found: '{cfg.vol_path}'"
@@ -59,16 +75,22 @@ def run_plugin(
     except KeyboardInterrupt:
         if proc:
             proc.terminate()
-            proc.wait()
+            try:
+                proc.wait(5)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.wait()
         warn("Analysis interrupted by user (Ctrl+C).")
         error_msg = "interrupted"
     except Exception as e:
         error_msg = str(e)
         err(f"Execution error: {e}")
 
+    messages.close()
+
     result = {
         "tool":        "OVolatile",
-        "version":     "v1.0",
+        "version":     VERSION,
         "developer":   "khaled.s.haddad",
         "website":     "owlsec.org",
         "started_at":  started,
@@ -76,7 +98,7 @@ def run_plugin(
         "plugin":      plugin,
         "memory":      cfg.mem_path,
         "vol_path":    cfg.vol_path,
-        "command":     " ".join(cmd),
+        "command":     shlex.join(cmd),
         "extra_args":  extra_args,
         "rc":          rc,
         "error":       error_msg or None,
@@ -88,10 +110,11 @@ def run_plugin(
         "ts":        started,
         "plugin":    plugin,
         "memory":    cfg.mem_path,
-        "command":   " ".join(cmd),
+        "command":   shlex.join(cmd),
         "lines":     len(lines),
         "rc":        rc,
         "error":     error_msg or None,
+        "output":    result["output"],
     })
 
     return result

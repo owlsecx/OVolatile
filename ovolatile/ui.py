@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import sys
 from datetime import datetime
 from typing import List
 
@@ -11,7 +12,8 @@ from .palette import C, c, term_width
 # ════════════════════════════════════════════════════════════════
 
 def clear():
-    os.system("cls" if os.name == "nt" else "clear")
+    if sys.stdout.isatty():
+        print("\033[H\033[2J\033[3J", end="", flush=True)
 
 def pause():
     input(c("\n  [↩] Press Enter to continue … ", C.GOLD))
@@ -67,18 +69,16 @@ def ts_compact() -> str:
 
 def _prompt(label: str, default: str = "") -> str:
     hint = f" [{c(default, C.DGRAY)}]" if default else ""
-    try:
-        val = input(c("  [»] ", C.GOLD) + c(f"{label}", C.WHITE) + hint + c(": ", C.GOLD)).strip()
-    except (EOFError, KeyboardInterrupt):
-        return default
+    val = input(c("  [»] ", C.GOLD) + c(f"{label}", C.WHITE) + hint + c(": ", C.GOLD)).strip()
     return val if val else default
+
+def _prompt_path(label: str, default: str = "") -> str:
+    """A path as typed, dragged into the window (quotes) or with ~."""
+    return os.path.expanduser(_prompt(label, default).strip("'\""))
 
 def _prompt_bool(label: str, default: bool = False) -> bool:
     d   = c("Y", C.GREEN) + c("/n", C.DGRAY) if default else c("y", C.DGRAY) + c("/N", C.RED)
-    try:
-        raw = input(c("  [»] ", C.GOLD) + c(f"{label} [", C.WHITE) + d + c("]: ", C.WHITE)).strip().lower()
-    except (EOFError, KeyboardInterrupt):
-        return default
+    raw = input(c("  [»] ", C.GOLD) + c(f"{label} [", C.WHITE) + d + c("]: ", C.WHITE)).strip().lower()
     if not raw:
         return default
     return raw in ("y", "yes", "1", "true")

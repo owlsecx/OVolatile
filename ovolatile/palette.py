@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import os
 import re
+import sys
 
 # ════════════════════════════════════════════════════════════════
 #   TERMINAL COLORS & STYLES
@@ -41,6 +42,10 @@ class C:
     BG_BLACK = "\033[40m"
     BG_BLUE  = "\033[44m"
     RESET    = "\033[0m"
+
+if not sys.stdout.isatty() or os.environ.get("NO_COLOR"):
+    for _name in [n for n in vars(C) if n.isupper()]:
+        setattr(C, _name, "")
 
 def c(text, *styles) -> str:
     return "".join(styles) + str(text) + C.RESET

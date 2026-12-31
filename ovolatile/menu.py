@@ -72,14 +72,7 @@ def main_menu():
         print()
         print(c("─" * (w - 2), C.CYAN))
 
-        choice = ""
-        try:
-            choice = input(c("\n  [»] ", C.GOLD) + c("Select option: ", C.WHITE)).strip().upper()
-        except EOFError:
-            print(c("\n  ✔  Goodbye — owlsec.org  🦉\n", C.GREEN))
-            sys.exit(0)
-        except KeyboardInterrupt:
-            pass
+        choice = input(c("\n  [»] ", C.GOLD) + c("Select option: ", C.WHITE)).strip().upper()
 
         dispatch = {
             "0": lambda: (print(c("\n  ✔  Goodbye — owlsec.org  🦉\n", C.GREEN)), sys.exit(0)),
